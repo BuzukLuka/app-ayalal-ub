@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8"?><process version="12.1.001">
+  <context>
+    <input/>
+    <output/>
+    <macros/>
+  </context>
+  <operator activated="true" class="process" compatibility="12.1.001" expanded="true" name="Process">
+    <parameter key="logverbosity" value="init"/>
+    <parameter key="random_seed" value="1992"/>
+    <parameter key="send_mail" value="never"/>
+    <parameter key="encoding" value="UTF-8"/>
+    <process expanded="true">
+      <operator activated="true" class="read_csv" compatibility="12.1.001" expanded="true" height="68" name="Read prepared_responses" width="90" x="45" y="85">
+        <parameter key="csv_file" value="C:\Users\Asus\Desktop\DBM433\biy daalt 1\Гүйцэтгэл\results\prepared_responses.csv"/>
+        <parameter key="column_separators" value=","/>
+        <parameter key="use_quotes" value="true"/>
+        <parameter key="parse_numbers" value="true"/>
+        <parameter key="decimal_character" value="."/>
+        <parameter key="first_row_as_names" value="true"/>
+        <parameter key="encoding" value="UTF-8"/>
+        <list key="annotations"/>
+        <list key="data_set_meta_data_information"/>
+      </operator>
+      <operator activated="true" class="set_role" compatibility="12.1.001" expanded="true" height="82" name="Set Role (ID)" width="90" x="179" y="85">
+        <parameter key="attribute_name" value="ID"/>
+        <parameter key="target_role" value="id"/>
+        <list key="set_additional_roles"/>
+      </operator>
+      <operator activated="true" class="multiply" compatibility="12.1.001" expanded="true" height="166" name="Multiply" width="90" x="313" y="85">
+      </operator>
+      <operator activated="true" class="select_attributes" compatibility="12.1.001" expanded="true" height="82" name="Select constructs" width="90" x="447" y="34">
+        <parameter key="attribute_filter_type" value="subset"/>
+        <parameter key="attributes" value="EOU|REL|SEC|FUN|SUP|FEE|SAT|CI|WOM"/>
+        <parameter key="invert_selection" value="false"/>
+        <parameter key="include_special_attributes" value="false"/>
+      </operator>
+      <operator activated="true" class="correlation_matrix" compatibility="12.1.001" expanded="true" height="103" name="Correlation Matrix" width="90" x="581" y="34">
+        <parameter key="attribute_filter_type" value="all"/>
+        <parameter key="normalize_weights" value="true"/>
+        <parameter key="squared_correlation" value="false"/>
+      </operator>
+      <operator activated="true" class="select_attributes" compatibility="12.1.001" expanded="true" height="82" name="Select SQ + SAT" width="90" x="447" y="187">
+        <parameter key="attribute_filter_type" value="subset"/>
+        <parameter key="attributes" value="EOU|REL|SEC|FUN|SUP|FEE|SAT"/>
+        <parameter key="invert_selection" value="false"/>
+        <parameter key="include_special_attributes" value="false"/>
+      </operator>
+      <operator activated="true" class="set_role" compatibility="12.1.001" expanded="true" height="82" name="Label = SAT" width="90" x="581" y="187">
+        <parameter key="attribute_name" value="SAT"/>
+        <parameter key="target_role" value="label"/>
+        <list key="set_additional_roles"/>
+      </operator>
+      <operator activated="true" class="linear_regression" compatibility="12.1.001" expanded="true" height="82" name="Linear Regression (SAT)" width="90" x="715" y="187">
+        <parameter key="feature_selection" value="none"/>
+        <parameter key="eliminate_colinear_features" value="false"/>
+        <parameter key="use_bias" value="true"/>
+        <parameter key="ridge" value="1.0E-8"/>
+      </operator>
+      <operator activated="true" class="write_as_text" compatibility="12.1.001" expanded="true" height="82" name="Write regression" width="90" x="849" y="187">
+        <parameter key="result_file" value="C:\Users\Asus\Desktop\DBM433\biy daalt 1\Гүйцэтгэл\results\regression_SAT.txt"/>
+      </operator>
+      <operator activated="true" class="generate_attributes" compatibility="12.1.001" expanded="true" height="82" name="CI_level" width="90" x="447" y="340">
+        <parameter key="keep_all" value="true"/>
+        <list key="function_descriptions">
+          <parameter key="CI_level" value='if([CI]&gt;=4,"High","Low")'/>
+        </list>
+      </operator>
+      <operator activated="true" class="select_attributes" compatibility="12.1.001" expanded="true" height="82" name="Select DT features" width="90" x="581" y="340">
+        <parameter key="attribute_filter_type" value="subset"/>
+        <parameter key="attributes" value="EOU|REL|SEC|FUN|SUP|FEE|CI_level|GROUP|A4_ord|A5_ord|B1_problem|E1_ord"/>
+        <parameter key="invert_selection" value="false"/>
+        <parameter key="include_special_attributes" value="false"/>
+      </operator>
+      <operator activated="true" class="set_role" compatibility="12.1.001" expanded="true" height="82" name="Label = CI_level" width="90" x="715" y="340">
+        <parameter key="attribute_name" value="CI_level"/>
+        <parameter key="target_role" value="label"/>
+        <list key="set_additional_roles"/>
+      </operator>
+      <operator activated="true" class="concurrency:cross_validation" compatibility="12.1.001" expanded="true" height="145" name="Cross Validation (DT)" width="90" x="849" y="340">
+        <parameter key="number_of_folds" value="10"/>
+        <parameter key="sampling_type" value="stratified sampling"/>
+        <parameter key="use_local_random_seed" value="true"/>
+        <parameter key="local_random_seed" value="1992"/>
+        <process expanded="true">
+          <operator activated="true" class="concurrency:parallel_decision_tree" compatibility="12.1.001" expanded="true" height="103" name="Decision Tree" width="90" x="45" y="34">
+            <parameter key="criterion" value="gain_ratio"/>
+            <parameter key="maximal_depth" value="4"/>
+            <parameter key="apply_pruning" value="true"/>
+            <parameter key="confidence" value="0.1"/>
+            <parameter key="apply_prepruning" value="true"/>
+            <parameter key="minimal_gain" value="0.01"/>
+            <parameter key="minimal_leaf_size" value="10"/>
+          </operator>
+          <connect from_port="training set" to_op="Decision Tree" to_port="training set"/>
+          <connect from_op="Decision Tree" from_port="model" to_port="model"/>
+          <portSpacing port="source_input 1" spacing="0"/>
+          <portSpacing port="sink_result 1" spacing="0"/>
+        </process>
+        <process expanded="true">
+          <operator activated="true" class="apply_model" compatibility="12.1.001" expanded="true" height="82" name="Apply" width="90" x="45" y="34">
+            <list key="application_parameters"/>
+          </operator>
+          <operator activated="true" class="performance_binominal_classification" compatibility="12.1.001" expanded="true" height="82" name="Performance" width="90" x="179" y="34">
+            <parameter key="manually_set_positive_class" value="true"/>
+            <parameter key="positive_class" value="High"/>
+            <parameter key="accuracy" value="true"/>
+            <parameter key="kappa" value="true"/>
+            <parameter key="AUC" value="true"/>
+            <parameter key="precision" value="true"/>
+            <parameter key="recall" value="true"/>
+            <parameter key="f_measure" value="true"/>
+          </operator>
+          <connect from_port="model" to_op="Apply" to_port="model"/>
+          <connect from_port="test set" to_op="Apply" to_port="unlabelled data"/>
+          <connect from_op="Apply" from_port="labelled data" to_op="Performance" to_port="labelled data"/>
+          <connect from_op="Performance" from_port="performance" to_port="performance 1"/>
+          <portSpacing port="source_input 1" spacing="0"/>
+          <portSpacing port="sink_result 1" spacing="0"/>
+        </process>
+      </operator>
+      <operator activated="true" class="performance_to_data" compatibility="12.1.001" expanded="true" height="82" name="Perf to Data" width="90" x="983" y="391">
+      </operator>
+      <operator activated="true" class="write_csv" compatibility="12.1.001" expanded="true" height="82" name="Write DT performance" width="90" x="1117" y="391">
+        <parameter key="csv_file" value="C:\Users\Asus\Desktop\DBM433\biy daalt 1\Гүйцэтгэл\results\decision_tree_cv.csv"/>
+        <parameter key="column_separator" value=","/>
+        <parameter key="encoding" value="UTF-8"/>
+      </operator>
+      <operator activated="true" class="write_as_text" compatibility="12.1.001" expanded="true" height="82" name="Write tree" width="90" x="983" y="289">
+        <parameter key="result_file" value="C:\Users\Asus\Desktop\DBM433\biy daalt 1\Гүйцэтгэл\results\decision_tree_CI.txt"/>
+      </operator>
+      <operator activated="true" class="select_attributes" compatibility="12.1.001" expanded="true" height="82" name="Select SQ (segm.)" width="90" x="447" y="493">
+        <parameter key="attribute_filter_type" value="subset"/>
+        <parameter key="attributes" value="EOU|REL|SEC|FUN|SUP|FEE|SAT|CI|WOM|ID"/>
+        <parameter key="invert_selection" value="false"/>
+        <parameter key="include_special_attributes" value="true"/>
+      </operator>
+      <operator activated="true" class="concurrency:k_means" compatibility="12.1.001" expanded="true" height="82" name="k-Means (k=3)" width="90" x="581" y="493">
+        <parameter key="k" value="3"/>
+        <parameter key="add_cluster_attribute" value="true"/>
+        <parameter key="max_runs" value="10"/>
+        <parameter key="determine_good_start_values" value="true"/>
+        <parameter key="use_local_random_seed" value="true"/>
+        <parameter key="local_random_seed" value="1992"/>
+      </operator>
+      <operator activated="true" class="write_csv" compatibility="12.1.001" expanded="true" height="82" name="Write segments" width="90" x="715" y="544">
+        <parameter key="csv_file" value="C:\Users\Asus\Desktop\DBM433\biy daalt 1\Гүйцэтгэл\results\segments_kmeans.csv"/>
+        <parameter key="column_separator" value=","/>
+        <parameter key="encoding" value="UTF-8"/>
+      </operator>
+      <connect from_op="Read prepared_responses" from_port="output" to_op="Set Role (ID)" to_port="example set input"/>
+      <connect from_op="Set Role (ID)" from_port="example set output" to_op="Multiply" to_port="input"/>
+      <connect from_op="Multiply" from_port="output 1" to_op="Select constructs" to_port="example set input"/>
+      <connect from_op="Select constructs" from_port="example set output" to_op="Correlation Matrix" to_port="example set"/>
+      <connect from_op="Correlation Matrix" from_port="matrix" to_port="result 1"/>
+      <connect from_op="Multiply" from_port="output 2" to_op="Select SQ + SAT" to_port="example set input"/>
+      <connect from_op="Select SQ + SAT" from_port="example set output" to_op="Label = SAT" to_port="example set input"/>
+      <connect from_op="Label = SAT" from_port="example set output" to_op="Linear Regression (SAT)" to_port="training set"/>
+      <connect from_op="Linear Regression (SAT)" from_port="model" to_op="Write regression" to_port="input 1"/>
+      <connect from_op="Write regression" from_port="input 1" to_port="result 2"/>
+      <connect from_op="Multiply" from_port="output 3" to_op="CI_level" to_port="example set input"/>
+      <connect from_op="CI_level" from_port="example set output" to_op="Select DT features" to_port="example set input"/>
+      <connect from_op="Select DT features" from_port="example set output" to_op="Label = CI_level" to_port="example set input"/>
+      <connect from_op="Label = CI_level" from_port="example set output" to_op="Cross Validation (DT)" to_port="example set"/>
+      <connect from_op="Cross Validation (DT)" from_port="model" to_op="Write tree" to_port="input 1"/>
+      <connect from_op="Write tree" from_port="input 1" to_port="result 3"/>
+      <connect from_op="Cross Validation (DT)" from_port="performance 1" to_op="Perf to Data" to_port="performance vector"/>
+      <connect from_op="Perf to Data" from_port="performance vector" to_port="result 4"/>
+      <connect from_op="Perf to Data" from_port="example set" to_op="Write DT performance" to_port="input"/>
+      <connect from_op="Multiply" from_port="output 4" to_op="Select SQ (segm.)" to_port="example set input"/>
+      <connect from_op="Select SQ (segm.)" from_port="example set output" to_op="k-Means (k=3)" to_port="example set"/>
+      <connect from_op="k-Means (k=3)" from_port="cluster model" to_port="result 5"/>
+      <connect from_op="k-Means (k=3)" from_port="clustered set" to_op="Write segments" to_port="input"/>
+      <connect from_op="Write segments" from_port="through" to_port="result 6"/>
+      <connect from_op="Multiply" from_port="output 5" to_port="result 7"/>
+      <portSpacing port="source_input 1" spacing="0"/>
+      <portSpacing port="sink_result 1" spacing="0"/>
+      <portSpacing port="sink_result 2" spacing="0"/>
+      <portSpacing port="sink_result 3" spacing="0"/>
+      <portSpacing port="sink_result 4" spacing="0"/>
+      <portSpacing port="sink_result 5" spacing="0"/>
+      <portSpacing port="sink_result 6" spacing="0"/>
+      <portSpacing port="sink_result 7" spacing="0"/>
+      <portSpacing port="sink_result 8" spacing="0"/>
+      <description align="left" color="yellow" colored="true" height="60" resized="true" width="560" x="30" y="640">Бие даалт 1: (1) хэмжээсүүдийн корреляц, (2) Сэтгэл ханамж ~ үйлчилгээний чанарын 6 хэмжээс (шугаман регресс), (3) Үргэлжлүүлэн ашиглах хүсэл өндөр/бага — Decision Tree, 10-fold CV, (4) k-Means хэрэглэгчийн сегмент</description>
+    </process>
+  </operator>
+</process>

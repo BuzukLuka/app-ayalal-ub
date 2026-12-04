@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Апп Аялал — УБ хотын судалгааны тоглоом</title>
+<meta name="description" content="Улаанбаатарын гудамжаар алхаж, хүмүүстэй ярилцан мобайл банк, финтек аппын үйлчилгээний чанарын судалгаанд оролцоорой.">
+<meta name="theme-color" content="#0e1e4d">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div class="hud-top">
+    <div class="quest"><span class="quest-icon">🎯</span><span id="questText">…</span></div>
+    <div class="progress"><div id="progressBar"></div><span id="progressText">0%</span></div>
+  </div>
+  <button id="talkBtn" class="talk hidden">💬 Ярих</button>
+  <div id="joy" class="joy"><div id="joyKnob"></div></div>
+</div>
+
+<!-- Dialogue -->
+<div id="dlg" class="hidden">
+  <div class="dlg-card">
+    <div class="dlg-head">
+      <div id="dlgAvatar" class="dlg-avatar">🙂</div>
+      <div><div id="dlgName" class="dlg-name">…</div><div id="dlgRole" class="dlg-role">…</div></div>
+      <div id="dlgStep" class="dlg-step"></div>
+    </div>
+    <div id="dlgSay" class="dlg-say"></div>
+    <div id="dlgQ" class="dlg-q"></div>
+    <div id="dlgOpts" class="dlg-opts"></div>
+    <div id="dlgNav" class="dlg-nav"></div>
+  </div>
+</div>
+
+<!-- Start screen -->
+<div id="start" class="screen">
+  <div class="panel">
+    <div class="badge">СУДАЛГААНД ОРОЛЦООРОЙ</div>
+    <h1>Апп Аялал <span>УБ</span></h1>
+    <p class="lead">Мобайл банк ба финтек аппын үйлчилгээний чанарын судалгаа. Хоёр аргын аль нэгээр нь бөглөөрэй — хариулт нэг газарт очно.</p>
+    <div class="choices">
+      <button id="btnGame" class="choice game">
+        <span class="ci">🎮</span><b>Тоглоом тоглож бөглөх</b>
+        <small>УБ-ын гудамжаар алхаж, 7 хүнтэй ярилцан асуултад хариулна · ~12 мин</small>
+      </button>
+      <a id="btnForm" class="choice form" target="_blank" rel="noopener">
+        <span class="ci">📝</span><b>Энгийн маягтаар бөглөх</b>
+        <small>Google Form-оор шууд бөглөнө · ~10 мин</small>
+      </a>
+    </div>
+    <p class="fine">🔒 Нэр, утас, имэйл, дансны мэдээлэл асуухгүй. Хариултыг зөвхөн нэгтгэн, судалгааны зорилгоор ашиглана.</p>
+  </div>
+</div>
+
+<!-- Character select -->
+<div id="pick" class="screen hidden">
+  <div class="panel">
+    <h2>Дүрээ сонгоорой</h2>
+    <div class="chars">
+      <button class="char" data-g="m"><canvas width="140" height="170" id="pvM"></canvas><b>Эрэгтэй</b></button>
+      <button class="char" data-g="f"><canvas width="140" height="170" id="pvF"></canvas><b>Эмэгтэй</b></button>
+    </div>
+    <label class="nick">Тоглоомд харагдах нэр (заавал биш)
+      <input id="nick" maxlength="16" placeholder="жишээ: Тэмүүжин" autocomplete="off">
+    </label>
+    <p class="fine">Дүрийн хүйс зөвхөн тоглоомын дүрд хамаатай, судалгааны хариултад ордоггүй. Нэр ч илгээгдэхгүй.</p>
+    <button id="btnPlay" class="primary" disabled>Эхлэх ▶</button>
+    <div class="howto">⌨️ Сум / WASD — алхах · E / Space — ярих &nbsp;|&nbsp; 📱 Зүүн доод хэсгийг чирж алхана, «Ярих» товч дарна</div>
+  </div>
+</div>
+
+<!-- End screen -->
+<div id="end" class="screen hidden">
+  <div class="panel">
+    <div class="big">🎉</div>
+    <h2 id="endTitle">Баярлалаа!</h2>
+    <p id="endText" class="lead"></p>
+    <button id="btnRetry" class="primary hidden">Дахин илгээх</button>
+    <a class="ghost" id="btnFormEnd" target="_blank" rel="noopener">Google Form-ыг нээх</a>
+  </div>
+</div>
+
+<script src="survey.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
